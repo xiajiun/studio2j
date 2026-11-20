@@ -46,7 +46,8 @@ function emptyAddr(a?: ShippingAddress | null): AddrForm {
     country:        a?.country        ?? '',
     postal_code:    a?.postal_code    ?? '',
     phone:          a?.phone          ?? '',
-    payment_method: a?.payment_method ?? 'wise',
+    // New orders default to Wise → Jin's Hana account; older orders without a method keep the Wise link
+    payment_method: a?.payment_method ?? (a ? 'wise' : 'wise_bank'),
   }
 }
 
@@ -381,7 +382,8 @@ export function OrderForm({ fairs, orderId, initial, customers }: {
         <Field label="Payment method">
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {[
-              { value: 'wise',     label: 'Wise' },
+              { value: 'wise_bank', label: 'Wise – Hana Bank (KRW)' },
+              { value: 'wise',     label: 'Wise – pay link' },
               { value: 'korea',    label: 'Korea – Shinhan Bank' },
               { value: 'malaysia', label: 'Malaysia – Maybank' },
               { value: 'japan',    label: 'Japan – Yuucho Bank' },

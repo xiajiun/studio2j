@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation'
 import type { Order, OrderItem, ShippingAddress } from '@/lib/database.types'
 import { PrintButton, AutoPrint } from './PrintButton'
 import { GmailDraftButton } from '@/components/dashboard/GmailDraftButton'
+import { WISE_LINK, WISE_BANK } from '@/lib/payment'
+import { PaySection } from '@/components/dashboard/InvoicePayment'
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
   const supabase = createClient()
@@ -13,7 +15,8 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 }
 
 const PAYMENT = {
-  wise:     { label: 'Wise (international)', lines: [], link: 'https://wise.com/pay/me/keweih6' },
+  wise:      { label: 'Wise (international)', lines: [], link: WISE_LINK },
+  wise_bank: { label: WISE_BANK.label, lines: [] },
   korea:    { label: 'Bank Transfer — South Korea', lines: ['Shinhan Bank', 'LAU XIA JIUN', '110-437-478592', 'Swift: SHBKKRSE · TEL: 01029838831'] },
   malaysia: { label: 'Bank Transfer — Malaysia',     lines: ['Maybank', 'HO KE WEI', '1624 3302 2400'] },
   japan:    { label: 'Bank Transfer — Japan',         lines: ['Yuucho Bank (9900)', 'Branch: 038', 'ホカウェイ', '普通 Futsuu Savings · 8992079'] },
@@ -226,10 +229,7 @@ function InvoiceBody({ o, fair, items, addr, ccy, hasDomDel, goods, fee, runner,
 
         <div style={{ background: '#f5efe6', borderRadius: '4px', padding: '28px 32px' }}>
           <div style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '10px', fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#C8A98D', marginBottom: '16px' }}>Payment</div>
-          <div style={{ display: 'grid', gridTemplateColumns: payMethod === 'wise' ? '1fr' : '1fr 1fr', gap: '16px' }}>
-            <PayBlock label="Wise (international)" link="https://wise.com/pay/me/keweih6" lines={[]} reference={o.order_number} highlight={payMethod === 'wise'} />
-            {payMethod !== 'wise' && <PayBlock label={payInfo.label} lines={(payInfo as any).lines ?? []} reference={o.order_number} highlight />}
-          </div>
+          <PaySection payMethod={payMethod} bankLabel={payInfo.label} bankLines={(payInfo as any).lines ?? []} reference={o.order_number} />
         </div>
 
         {o.customer_notes && (
@@ -282,21 +282,6 @@ function TotalRow({ label, value }: { label: string; value: string }) {
     <div style={{ width: '300px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '16px' }}>
       <span style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '12px', fontWeight: 300, color: '#7A5C45' }}>{label}</span>
       <span style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '13px', fontWeight: 400, color: '#2a1f18', whiteSpace: 'nowrap' }}>{value}</span>
-    </div>
-  )
-}
-
-function PayBlock({ label, lines, link, reference, highlight }: { label: string; lines: string[]; link?: string; reference: string; highlight?: boolean }) {
-  return (
-    <div style={{ background: highlight ? 'white' : 'rgba(255,255,255,0.6)', borderRadius: '4px', padding: '16px 20px', border: highlight ? '1px solid #C8A98D' : '1px solid rgba(200,169,141,0.3)' }}>
-      <div style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '11px', fontWeight: 500, color: '#4B372A', marginBottom: '10px', letterSpacing: '0.04em' }}>{label}</div>
-      {link
-        ? <a href={link} target="_blank" rel="noreferrer" style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '13px', color: '#1F3A5F', fontWeight: 500, marginBottom: '8px', display: 'inline-block', textDecoration: 'none', background: '#E8F0F8', padding: '6px 14px', borderRadius: '6px' }}>Pay via Wise →</a>
-        : lines.map((l, i) => <div key={i} style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '13px', fontWeight: i === 0 ? 400 : 300, color: i === 0 ? '#4B372A' : '#7A5C45', marginBottom: '3px' }}>{l}</div>)
-      }
-      <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '0.5px solid rgba(122,92,69,0.15)', fontFamily: 'var(--font-inter), sans-serif', fontSize: '11px', fontWeight: 300, color: '#7A5C45' }}>
-        Reference: <strong style={{ fontWeight: 500, color: '#4B372A' }}>{reference}</strong>
-      </div>
     </div>
   )
 }

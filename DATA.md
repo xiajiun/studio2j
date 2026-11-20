@@ -30,7 +30,7 @@ export interface OrderItem {
 export interface ShippingAddress {
   name: string; address: string; city: string; country: string; postal_code: string
   phone?: string; instagram?: string
-  payment_method?: 'wise' | 'korea' | 'malaysia' | 'japan'
+  payment_method?: 'wise' | 'wise_bank' | 'korea' | 'malaysia' | 'japan'
 }
 
 export interface Order {
@@ -141,7 +141,8 @@ ALTER TABLE todos DISABLE ROW LEVEL SECURITY;
 
 | Value | Handler | Bank | Details |
 |-------|---------|------|---------|
-| `wise` | Jo | Wise | wise.com/pay/me/keweih6 |
+| `wise_bank` | Jin | Wise → KEB Hana Bank (KRW) | LAU XIA JIUN · 357-910501-78607 · Swift KOEXKRSE · Dangsan Banking Center · DOB + phone + email (studio2j25@gmail.com) shown for Wise's KRW form. **Default for new orders.** Details live in `lib/payment.ts` |
+| `wise` | Jo | Wise | wise.com/pay/me/keweih6 (also shown as the Wise option on Malaysia/Japan invoices; Korea invoices show `wise_bank` instead) |
 | `korea` | Jin | Shinhan Bank | LAU XIA JIUN · 110-437-478592 · Swift SHBKKRSE · TEL 01029838831 |
 | `malaysia` | — | Maybank | HO KE WEI · 1624 3302 2400 |
 | `japan` | Jo | Yuucho Bank (9900) | Branch 038 · HO KE WEI · Futsuu Savings · 8992079 |

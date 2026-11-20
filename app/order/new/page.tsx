@@ -21,7 +21,7 @@ export default function CustomerOrderForm() {
   const [form, setForm] = useState({
     name: '', email: '', phone: '', instagram: '',
     address: '', city: '', country: '', postal_code: '',
-    payment_method: 'wise', notes: '',
+    payment_method: 'wise_bank', notes: '',
   })
   const [items,   setItems]   = useState<ItemRow[]>([{ name: '', url: '', qty: '1' }])
   const [agreed,  setAgreed]  = useState(false)
@@ -204,7 +204,7 @@ export default function CustomerOrderForm() {
           <FormSection label={f.sectionPayment}>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {[
-                { value: 'wise',     label: 'Wise (international)' },
+                { value: 'wise_bank', label: 'Wise (international)' },
                 { value: 'korea',    label: 'Korea – Shinhan Bank' },
                 { value: 'malaysia', label: 'Malaysia – Maybank' },
                 { value: 'japan',    label: 'Japan – Yuucho Bank' },

@@ -2,9 +2,11 @@ export const runtime = 'edge'
 
 import { createServiceClient } from '@/lib/supabase/server'
 import type { Order, OrderItem, ShippingAddress } from '@/lib/database.types'
+import { WISE_LINK, WISE_BANK, wiseCompanion } from '@/lib/payment'
 
 const PAYMENT: Record<string, { label: string; lines: string[]; link?: string }> = {
-  wise:     { label: 'Wise (international)', lines: [], link: 'https://wise.com/pay/me/keweih6' },
+  wise:      { label: 'Wise (international)', lines: [], link: WISE_LINK },
+  wise_bank: { label: WISE_BANK.label, lines: [] },
   korea:    { label: 'Bank Transfer — South Korea', lines: ['Shinhan Bank', 'LAU XIA JIUN', '110-437-478592', 'Swift: SHBKKRSE · TEL: 01029838831'] },
   malaysia: { label: 'Bank Transfer — Malaysia', lines: ['Maybank', 'HO KE WEI', '1624 3302 2400'] },
   japan:    { label: 'Bank Transfer — Japan', lines: ['Yuucho Bank (9900)', 'Branch: 038', 'ホカウェイ', '普通 Futsuu Savings · 8992079'] },
@@ -76,19 +78,25 @@ export async function GET(_req: Request, { params }: { params: { number: string 
   ].filter(Boolean).map(l => esc(l!)).join('<br>')
 
   const payBlocks = (() => {
-    const wise = `<div style="background:${payMethod==='wise'?'white':'rgba(255,255,255,0.6)'};border-radius:4px;padding:16px 20px;border:${payMethod==='wise'?'1px solid #C8A98D':'1px solid rgba(200,169,141,0.3)'}">
-      <div style="font-size:11px;font-weight:500;color:#4B372A;margin-bottom:10px">Wise (international)</div>
-      <a href="https://wise.com/pay/me/keweih6" style="font-size:13px;color:#1F3A5F;font-weight:500;display:inline-block;text-decoration:none;background:#E8F0F8;padding:6px 14px;border-radius:6px">Pay via Wise</a>
+    const box = (highlight: boolean, label: string, body: string) => `<div style="background:${highlight?'white':'rgba(255,255,255,0.6)'};border-radius:4px;padding:16px 20px;border:${highlight?'1px solid #C8A98D':'1px solid rgba(200,169,141,0.3)'}">
+      <div style="font-size:11px;font-weight:500;color:#4B372A;margin-bottom:10px">${esc(label)}</div>
+      ${body}
       <div style="margin-top:10px;padding-top:10px;border-top:.5px solid rgba(122,92,69,.15);font-size:11px;font-weight:300;color:#7A5C45">Reference: <strong style="font-weight:500;color:#4B372A">${esc(o.order_number)}</strong></div>
     </div>`
-    if (payMethod === 'wise') return wise
+    const wiseLink = box(payMethod === 'wise', 'Wise (international)',
+      `<a href="${WISE_LINK}" style="font-size:13px;color:#1F3A5F;font-weight:500;display:inline-block;text-decoration:none;background:#E8F0F8;padding:6px 14px;border-radius:6px">Pay via Wise</a>`)
+    const wiseBank = box(payMethod === 'wise_bank', WISE_BANK.label,
+      `<div style="font-size:12px;font-weight:300;color:#7A5C45;line-height:1.6;margin-bottom:10px">${esc(WISE_BANK.intro)}</div>
+      <div style="display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:5px;align-items:baseline">${
+        WISE_BANK.rows.map(([k, v]) => `<div style="font-size:12px;font-weight:300;color:#7A5C45;white-space:nowrap">${esc(k)}</div><div style="font-size:13px;font-weight:400;color:#2a1f18">${esc(v)}</div>`).join('')
+      }</div>`)
+    if (payMethod === 'wise') return wiseLink
+    if (payMethod === 'wise_bank') return wiseBank
     const bankLines = payInfo.lines.map((l,i) => `<div style="font-size:13px;font-weight:${i===0?400:300};color:${i===0?'#4B372A':'#7A5C45'};margin-bottom:3px">${esc(l)}</div>`).join('')
-    const bank = `<div style="background:white;border-radius:4px;padding:16px 20px;border:1px solid #C8A98D">
-      <div style="font-size:11px;font-weight:500;color:#4B372A;margin-bottom:10px">${esc(payInfo.label)}</div>
-      ${bankLines}
-      <div style="margin-top:10px;padding-top:10px;border-top:.5px solid rgba(122,92,69,.15);font-size:11px;font-weight:300;color:#7A5C45">Reference: <strong style="font-weight:500;color:#4B372A">${esc(o.order_number)}</strong></div>
-    </div>`
-    return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${wise}${bank}</div>`
+    const bank = box(true, payInfo.label, bankLines)
+    // The Wise bank-details block needs full width, so it stacks above the bank block
+    if (wiseCompanion(payMethod) === 'wise_bank') return `<div style="display:grid;grid-template-columns:1fr;gap:16px">${wiseBank}${bank}</div>`
+    return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">${wiseLink}${bank}</div>`
   })()
 
   const noteHtml = o.customer_notes
@@ -184,7 +192,7 @@ body{font-family:Georgia,serif;background:white;color:#2a1f18;-webkit-print-colo
     <!-- Payment -->
     <div style="background:#f5efe6;border-radius:4px;padding:28px 32px">
       <div style="font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#C8A98D;margin-bottom:16px">Payment</div>
-      ${payMethod==='wise'?`<div style="max-width:340px">${payBlocks}</div>`:payBlocks}
+      ${payMethod==='wise'?`<div style="max-width:340px">${payBlocks}</div>`:payMethod==='wise_bank'?`<div style="max-width:460px">${payBlocks}</div>`:payBlocks}
     </div>
 
     ${noteHtml}

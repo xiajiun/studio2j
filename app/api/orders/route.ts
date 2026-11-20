@@ -30,7 +30,7 @@ export async function POST(req: Request) {
         city:           body.city,
         country:        body.country,
         postal_code:    body.postal_code,
-        payment_method: body.payment_method ?? 'wise',
+        payment_method: body.payment_method ?? 'wise_bank',
       },
     })
     .select('order_number')

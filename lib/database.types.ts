@@ -33,7 +33,7 @@ export interface ShippingAddress {
   postal_code: string
   phone?: string
   instagram?: string
-  payment_method?: 'wise' | 'korea' | 'malaysia' | 'japan'
+  payment_method?: 'wise' | 'wise_bank' | 'korea' | 'malaysia' | 'japan'
 }
 
 export interface FairRow {
