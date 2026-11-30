@@ -15,6 +15,18 @@ function fmtMonth(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 }
 
+// Every YYYY-MM from `from` to `to`, inclusive
+function monthRange(from: string, to: string): string[] {
+  const out: string[] = []
+  let [y, m] = from.split('-').map(Number)
+  const [ty, tm] = to.split('-').map(Number)
+  while (y < ty || (y === ty && m <= tm)) {
+    out.push(`${y}-${String(m).padStart(2, '0')}`)
+    if (++m > 12) { m = 1; y++ }
+  }
+  return out
+}
+
 function fmtDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -139,6 +151,29 @@ export default async function FinancePage() {
   const months = Array.from(monthMap.entries())
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([key, g]) => ({ label: fmtMonth(key.split('__')[0] + '-01'), ...g }))
+
+  // Net after expenses: every month per currency, from its first order or
+  // expense up to this month (KST), so months with no expenses still show.
+  // Only the currencies this admin sees (Jin KRW, Jo JPY, shared all).
+  const thisMonth = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 7)
+  const ccyRange = new Map<string, { from: string; to: string }>()
+  for (const key of Array.from(monthMap.keys()).concat(Array.from(expMonthMap.keys()))) {
+    const [month, ccy] = key.split('__')
+    if (currencies && !currencies.includes(ccy)) continue
+    const r = ccyRange.get(ccy)
+    if (!r) ccyRange.set(ccy, { from: month, to: month > thisMonth ? month : thisMonth })
+    else {
+      if (month < r.from) r.from = month
+      if (month > r.to) r.to = month
+    }
+  }
+  const netAfterExp = Array.from(ccyRange.entries())
+    .flatMap(([ccy, r]) => monthRange(r.from, r.to).map(month => {
+      const revNet = monthMap.get(`${month}__${ccy}`)?.net ?? 0
+      const exp    = expMonthMap.get(`${month}__${ccy}`)?.total ?? 0
+      return { month, currency: ccy, label: fmtMonth(month + '-01'), revNet, exp, after: revNet - exp }
+    }))
+    .sort((a, b) => b.month.localeCompare(a.month) || a.currency.localeCompare(b.currency))
 
   // Yearly grouping
   const yearMap = new Map<string, GroupRow>()
@@ -431,7 +466,7 @@ export default async function FinancePage() {
         </div>
 
         {/* Net after expenses per month */}
-        {expByMonth.length > 0 && (
+        {netAfterExp.length > 0 && (
           <div style={{ marginTop: '16px' }}>
             <div style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '11px', fontWeight: 500, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--tan)', marginBottom: '12px' }}>
               Net after expenses (monthly)
@@ -446,21 +481,15 @@ export default async function FinancePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {expByMonth.map((e, i) => {
-                    const monthKey = `${e.month}__${e.currency}`
-                    const rev = monthMap.get(monthKey)
-                    const revNet = rev?.net ?? 0
-                    const afterExp = revNet - e.total
-                    return (
-                      <tr key={i}>
-                        <td style={tdLeft}>{e.label}</td>
-                        <td style={td}>{e.currency}</td>
-                        <td style={{ ...td, color: 'var(--dark-blue)' }}>{revNet > 0 ? revNet.toLocaleString() : '—'}</td>
-                        <td style={{ ...td, color: '#8A3A20' }}>−{e.total.toLocaleString()}</td>
-                        <td style={{ ...td, fontWeight: 500, color: afterExp >= 0 ? '#2A5C35' : '#8A3A20' }}>{afterExp.toLocaleString()}</td>
-                      </tr>
-                    )
-                  })}
+                  {netAfterExp.map(r => (
+                    <tr key={`${r.month}__${r.currency}`}>
+                      <td style={tdLeft}>{r.label}</td>
+                      <td style={td}>{r.currency}</td>
+                      <td style={{ ...td, color: r.revNet !== 0 ? 'var(--dark-blue)' : 'var(--tan)' }}>{r.revNet !== 0 ? r.revNet.toLocaleString() : '—'}</td>
+                      <td style={{ ...td, color: r.exp > 0 ? '#8A3A20' : 'var(--tan)' }}>{r.exp > 0 ? `−${r.exp.toLocaleString()}` : '—'}</td>
+                      <td style={{ ...td, fontWeight: 500, color: r.after > 0 ? '#2A5C35' : r.after < 0 ? '#8A3A20' : 'var(--tan)' }}>{r.after !== 0 ? r.after.toLocaleString() : '—'}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
