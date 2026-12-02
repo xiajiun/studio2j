@@ -9,6 +9,7 @@ const ADMIN_LINKS = [
   { href: '/admin',                label: 'Overview' },
   { href: '/admin/todos',          label: 'To-do' },
   { href: '/admin/orders',         label: 'Orders' },
+  { href: '/admin/quote',          label: 'Quote' },
   { href: '/admin/finance',        label: 'Finance' },
   { href: '/admin/fairs',          label: 'Fairs & Popups' },
   { href: '/admin/customers',      label: 'Customers' },

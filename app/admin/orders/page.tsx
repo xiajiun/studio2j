@@ -33,9 +33,14 @@ export default async function AdminOrders({ searchParams }: { searchParams: { fi
         <h1 style={{ fontFamily: 'var(--font-fraunces), serif', fontWeight: 300, fontSize: '36px', color: 'var(--dark-brown)', letterSpacing: '-0.03em' }}>
           Orders
         </h1>
-        <Link href="/admin/orders/new" style={{ background: 'var(--dark-blue)', color: 'var(--cream)', fontFamily: 'var(--font-inter), sans-serif', fontSize: '13px', fontWeight: 500, padding: '11px 22px', borderRadius: '99px', textDecoration: 'none' }}>
-          + New order
-        </Link>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <Link href="/admin/quote" style={{ color: 'var(--dark-blue)', fontFamily: 'var(--font-inter), sans-serif', fontSize: '13px', fontWeight: 500, padding: '11px 22px', borderRadius: '99px', textDecoration: 'none', border: '0.5px solid rgba(31,58,95,0.3)' }}>
+            Quote only
+          </Link>
+          <Link href="/admin/orders/new" style={{ background: 'var(--dark-blue)', color: 'var(--cream)', fontFamily: 'var(--font-inter), sans-serif', fontSize: '13px', fontWeight: 500, padding: '11px 22px', borderRadius: '99px', textDecoration: 'none' }}>
+            + New order
+          </Link>
+        </div>
       </div>
 
       {/* Filters */}

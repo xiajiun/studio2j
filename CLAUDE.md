@@ -64,6 +64,7 @@ Seoul + Tokyo personal shopping service, founded 2025. Jin is in Korea, Jo is in
 | `/admin/todos` | Admin | Internal todo/ideas list with categories |
 | `/admin/orders` | Admin | Order list + filters |
 | `/admin/orders/new` | Admin | Create order |
+| `/admin/quote` | Admin | Quote calculator: items + handling fee + shipping, nothing saved (draft in localStorage); copy as text, or "create order" prefills `/admin/orders/new` |
 | `/admin/orders/[id]` | Admin | Edit order + timeline + shipped email button |
 | `/admin/orders/[id]/invoice` | Admin | Single invoice (auto-detects paid from paid_1_amount) |
 | `/admin/finance` | Admin | Finance dashboard (filtered by logged-in admin) |
@@ -101,6 +102,7 @@ app/
   admin/page.tsx             stats + welcome name
   admin/todos/page.tsx       todo list: task/idea/feature/bug/note, drag-to-reorder, split done/active
   admin/orders/[id]/invoice/page.tsx  single invoice admin view
+  admin/quote/page.tsx       quote calculator (client page, no DB); hand-off to OrderForm via lib/quote.ts
   admin/finance/page.tsx     finance dashboard
   admin/fair-reminders/page.tsx  signups by fair → grouped by language → separate Draft buttons per lang
 

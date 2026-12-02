@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import type { FairRow, OrderKind, OrderStatus, OrderItem, ShippingAddress } from '@/lib/database.types'
+import { QUOTE_TO_ORDER_KEY, type QuoteHandoff } from '@/lib/quote'
 
 type CustomerOption = { email: string; name: string | null; shipping_address: ShippingAddress | null }
 
@@ -138,6 +139,20 @@ export function OrderForm({ fairs, orderId, initial, customers }: {
   function set(k: string, v: string)  { setForm(p => ({ ...p, [k]: v })) }
   function setA(k: string, v: string) { setAddr(p => ({ ...p, [k]: v })) }
 
+  // New order from /admin/quote ("Customer said yes → create order"): prefill once
+  useEffect(() => {
+    if (isEdit) return
+    let q: QuoteHandoff | null = null
+    try {
+      const raw = sessionStorage.getItem(QUOTE_TO_ORDER_KEY)
+      if (raw) { sessionStorage.removeItem(QUOTE_TO_ORDER_KEY); q = JSON.parse(raw) }
+    } catch {}
+    if (!q) return
+    const { currency, shipping_cost, items: qItems } = q
+    setForm(p => ({ ...p, currency, shipping_cost }))
+    if (qItems.length) setItems(qItems.map(i => ({ ...emptyItem(), ...i })))
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   function setJinReceived(num: 1 | 2 | 3, v: string) {
     const amtKey = `paid_${num}_amount` as const
     const feeKey = `paid_${num}_transfer_fee` as const
@@ -183,7 +198,7 @@ export function OrderForm({ fairs, orderId, initial, customers }: {
   const manualActualCostRef = useRef(!!initial?.actual_goods_cost)
 
   useEffect(() => {
-    fetch('https://api.frankfurter.app/latest?from=JPY&to=KRW')
+    fetch('https://api.frankfurter.dev/v1/latest?base=JPY&symbols=KRW')
       .then(r => r.json())
       .then(d => { if (d.rates?.KRW) setFxRate(String(Math.round(d.rates.KRW * 100) / 100)) })
       .catch(() => {})
