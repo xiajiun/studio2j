@@ -80,10 +80,7 @@ export default function AboutPage() {
               <>I&apos;m writing this for both of us: me in Seoul, and my friend Jo in Japan.</>,
               <>We&apos;ve loved stationery for as long as we can remember. I&apos;ve been obsessed with stationery since I was about 7. I&apos;d save up my pocket money for one pretty notebook and then feel too precious about it to actually write in it (some things never change). Now I can&apos;t walk past a premium diary or a cute Japanese sticker shelf. Jo is all about stickers, notebooks and the Korea-only Daiso finds she can&apos;t get at home.</>,
               <>It all started with little packages. Jo would send me things I couldn&apos;t find in Korea, and I&apos;d go to every fair and shop in Seoul, picking up things for myself and for Jo that never make it to Japan. Every time we opened one of those boxes, we&apos;d think the same thing: this must happen to stationery lovers everywhere. We see it in the comments all the time, &ldquo;I wish I could get this where I live.&rdquo; It happens to us too, and it always stings a little. So we decided we wanted to be your stationery shopping mates 💌</>,
-              <>Okay, honest confession: we spend around ₩1,000,000 (about $750) on stationery every month. New sticker drops from Korea, fair-only goodies, Japanese notebooks and washi&hellip; our desks can&apos;t keep up anymore. So instead of letting it all pile up in a drawer, we want to share it with you. That&apos;s our snail mail club. Every month we&apos;ll pack up samples of what we&apos;ve been buying and mail them to your door, with a little card saying which shop each piece came from, in case you fall in love with something.</>,
-              <>We&apos;re also working on our very first Studio2J stickers right now, and we honestly can&apos;t wait to show you. And our biggest dream is to one day open a real stationery shop of our own, a little place where people can find Korean and Japanese treasures without hunting all over the internet for them.</>,
-              <>If anything we&apos;ve shared made your day a little brighter, or you just like what we&apos;re doing, we&apos;d be so grateful if you bought us a coffee ☕ Every cup goes into more stickers, more happy mail, and one small step closer to that shop.</>,
-              <>pps. if you&apos;re hunting for something from Korea or Japan, that&apos;s our main thing! Send us any link (Twenty, Hobonichi, Mercari, even fair-only drops). We&apos;ll check the price, send you one invoice and ship it to your door with tracking. Everything&apos;s on our website <Link href="/" style={{ color: 'var(--dark-blue)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>here</Link>.</>,
+              <>If you&apos;re hunting for something from Korea or Japan, that&apos;s our main thing! Send us any link (Twenty, Hobonichi, Mercari, even fair-only drops). We&apos;ll check the price, send you one invoice and ship it to your door with tracking.</>,
               <>Thank you so much for reading this, and for obsessing over stationery with two friends who probably own too many stickers. We really can&apos;t thank you enough 🥹</>,
             ].map((para, i) => (
               <p key={i} style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '15px', fontWeight: 300, lineHeight: 1.85, color: 'rgba(45,55,72,0.8)', marginBottom: '18px', maxWidth: '640px' }}>{para}</p>
@@ -93,22 +90,6 @@ export default function AboutPage() {
               <div style={{ fontSize: '24px', color: 'var(--dark-brown)' }}>Jin &amp; Jo</div>
             </div>
           </div>
-        </div>
-
-        {/* Values */}
-        <div style={{ marginBottom: '64px' }}>
-          <div style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '10px', fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--tan)', marginBottom: '24px' }}>What we believe</div>
-          {[
-            { num: '01', text: 'Writing with beautiful tools is a radical act of self-care in a digital world.' },
-            { num: '02', text: 'A well-made notebook opens flat, feels right in the hand, and changes how you think on the page.' },
-            { num: '03', text: 'Korean and Japanese makers produce some of the finest paper goods in the world. More people should have access to them.' },
-            { num: '04', text: 'Every order is handled personally. Every parcel leaves with a handwritten note. Care, not corporate.' },
-          ].map(({ num, text }) => (
-            <div key={num} style={{ display: 'flex', gap: '24px', padding: '20px 0', borderBottom: '0.5px solid rgba(107,163,200,0.15)', alignItems: 'flex-start' }}>
-              <div style={{ fontFamily: 'var(--font-fraunces), serif', fontStyle: 'italic', fontWeight: 300, fontSize: '18px', color: 'var(--tan)', flexShrink: 0, width: '28px' }}>{num}</div>
-              <p style={{ fontFamily: 'var(--font-inter), sans-serif', fontSize: '15px', fontWeight: 300, lineHeight: 1.75, color: 'rgba(45,55,72,0.75)' }}>{text}</p>
-            </div>
-          ))}
         </div>
 
         {/* CTAs */}
