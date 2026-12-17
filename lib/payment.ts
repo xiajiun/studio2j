@@ -4,6 +4,10 @@
 // alternative on Malaysia / Japan bank-transfer invoices.
 export const WISE_LINK = 'https://wise.com/pay/me/keweih6'
 
+// `paypal`: customer pays through Studio2J's PayPal.me page. Shown on its own,
+// with no bank-transfer or Wise block next to it.
+export const PAYPAL_LINK = 'https://paypal.me/studio2j25'
+
 // `wise_bank`: customer pays with Wise straight into Jin's KRW account.
 // Rows follow the order of Wise's KRW recipient form, then the SWIFT details.
 export const WISE_BANK = {
@@ -25,6 +29,6 @@ export const WISE_BANK = {
 // Which Wise option sits next to a bank-transfer block on the invoice.
 // Korea (Jin) → Wise into Jin's Hana account; Malaysia / Japan (Jo) → Jo's link.
 export function wiseCompanion(method: string): 'wise' | 'wise_bank' | null {
-  if (method === 'wise' || method === 'wise_bank') return null
+  if (method === 'wise' || method === 'wise_bank' || method === 'paypal') return null
   return method === 'korea' ? 'wise_bank' : 'wise'
 }

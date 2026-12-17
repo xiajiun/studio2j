@@ -205,6 +205,7 @@ export default function CustomerOrderForm() {
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               {[
                 { value: 'wise_bank', label: 'Wise (international)' },
+                { value: 'paypal',   label: 'PayPal' },
                 { value: 'korea',    label: 'Korea – Shinhan Bank' },
                 { value: 'malaysia', label: 'Malaysia – Maybank' },
                 { value: 'japan',    label: 'Japan – Yuucho Bank' },

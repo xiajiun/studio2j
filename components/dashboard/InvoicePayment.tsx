@@ -1,11 +1,14 @@
 import { Fragment } from 'react'
-import { WISE_LINK, WISE_BANK, wiseCompanion } from '@/lib/payment'
+import { WISE_LINK, WISE_BANK, PAYPAL_LINK, wiseCompanion } from '@/lib/payment'
 
 // Payment blocks shared by the customer invoice (/invoice/[number]) and the
 // admin invoice (/admin/orders/[id]/invoice). The print route mirrors this in HTML.
 export function PaySection({ payMethod, bankLabel, bankLines, reference }: {
   payMethod: string; bankLabel: string; bankLines: string[]; reference: string
 }) {
+  if (payMethod === 'paypal') {
+    return <PayBlock label="PayPal" link={PAYPAL_LINK} linkText="Pay via PayPal →" reference={reference} highlight />
+  }
   const companion = wiseCompanion(payMethod)
   const showLink = payMethod === 'wise' || companion === 'wise'
   const showBank = payMethod === 'wise_bank' || companion === 'wise_bank'
@@ -22,14 +25,14 @@ export function PaySection({ payMethod, bankLabel, bankLines, reference }: {
 
 const inter = 'var(--font-inter), sans-serif'
 
-function PayBlock({ label, lines = [], link, intro, rows, reference, highlight }: {
-  label: string; lines?: string[]; link?: string; intro?: string; rows?: [string, string][]; reference: string; highlight?: boolean
+function PayBlock({ label, lines = [], link, linkText = 'Pay via Wise →', intro, rows, reference, highlight }: {
+  label: string; lines?: string[]; link?: string; linkText?: string; intro?: string; rows?: [string, string][]; reference: string; highlight?: boolean
 }) {
   return (
     <div style={{ background: highlight ? 'white' : 'rgba(255,255,255,0.6)', borderRadius: '4px', padding: '16px 20px', border: highlight ? '1px solid #C8A98D' : '1px solid rgba(200,169,141,0.3)' }}>
       <div style={{ fontFamily: inter, fontSize: '11px', fontWeight: 500, color: '#4B372A', marginBottom: '10px', letterSpacing: '0.04em' }}>{label}</div>
       {link ? (
-        <a href={link} target="_blank" rel="noreferrer" style={{ fontFamily: inter, fontSize: '13px', color: '#1F3A5F', fontWeight: 500, marginBottom: '8px', display: 'inline-block', textDecoration: 'none', background: '#E8F0F8', padding: '6px 14px', borderRadius: '6px' }}>Pay via Wise →</a>
+        <a href={link} target="_blank" rel="noreferrer" style={{ fontFamily: inter, fontSize: '13px', color: '#1F3A5F', fontWeight: 500, marginBottom: '8px', display: 'inline-block', textDecoration: 'none', background: '#E8F0F8', padding: '6px 14px', borderRadius: '6px' }}>{linkText}</a>
       ) : rows ? (
         <>
           {intro && <div style={{ fontFamily: inter, fontSize: '12px', fontWeight: 300, color: '#7A5C45', lineHeight: 1.6, marginBottom: '10px' }}>{intro}</div>}

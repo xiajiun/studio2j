@@ -2,11 +2,12 @@ export const runtime = 'edge'
 
 import { createServiceClient } from '@/lib/supabase/server'
 import type { Order, OrderItem, ShippingAddress } from '@/lib/database.types'
-import { WISE_LINK, WISE_BANK, wiseCompanion } from '@/lib/payment'
+import { WISE_LINK, WISE_BANK, PAYPAL_LINK, wiseCompanion } from '@/lib/payment'
 
 const PAYMENT: Record<string, { label: string; lines: string[]; link?: string }> = {
   wise:      { label: 'Wise (international)', lines: [], link: WISE_LINK },
   wise_bank: { label: WISE_BANK.label, lines: [] },
+  paypal:    { label: 'PayPal', lines: [], link: PAYPAL_LINK },
   korea:    { label: 'Bank Transfer — South Korea', lines: ['Shinhan Bank', 'LAU XIA JIUN', '110-437-478592', 'Swift: SHBKKRSE · TEL: 01029838831'] },
   malaysia: { label: 'Bank Transfer — Malaysia', lines: ['Maybank', 'HO KE WEI', '1624 3302 2400'] },
   japan:    { label: 'Bank Transfer — Japan', lines: ['Yuucho Bank (9900)', 'Branch: 038', 'ホカウェイ', '普通 Futsuu Savings · 8992079'] },
@@ -90,6 +91,8 @@ export async function GET(_req: Request, { params }: { params: { number: string 
       <div style="display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:5px;align-items:baseline">${
         WISE_BANK.rows.map(([k, v]) => `<div style="font-size:12px;font-weight:300;color:#7A5C45;white-space:nowrap">${esc(k)}</div><div style="font-size:13px;font-weight:400;color:#2a1f18">${esc(v)}</div>`).join('')
       }</div>`)
+    if (payMethod === 'paypal') return box(true, 'PayPal',
+      `<a href="${PAYPAL_LINK}" style="font-size:13px;color:#1F3A5F;font-weight:500;display:inline-block;text-decoration:none;background:#E8F0F8;padding:6px 14px;border-radius:6px">Pay via PayPal</a>`)
     if (payMethod === 'wise') return wiseLink
     if (payMethod === 'wise_bank') return wiseBank
     const bankLines = payInfo.lines.map((l,i) => `<div style="font-size:13px;font-weight:${i===0?400:300};color:${i===0?'#4B372A':'#7A5C45'};margin-bottom:3px">${esc(l)}</div>`).join('')
@@ -192,7 +195,7 @@ body{font-family:Georgia,serif;background:white;color:#2a1f18;-webkit-print-colo
     <!-- Payment -->
     <div style="background:#f5efe6;border-radius:4px;padding:28px 32px">
       <div style="font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:#C8A98D;margin-bottom:16px">Payment</div>
-      ${payMethod==='wise'?`<div style="max-width:340px">${payBlocks}</div>`:payMethod==='wise_bank'?`<div style="max-width:460px">${payBlocks}</div>`:payBlocks}
+      ${payMethod==='wise'||payMethod==='paypal'?`<div style="max-width:340px">${payBlocks}</div>`:payMethod==='wise_bank'?`<div style="max-width:460px">${payBlocks}</div>`:payBlocks}
     </div>
 
     ${noteHtml}

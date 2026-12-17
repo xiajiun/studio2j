@@ -4,12 +4,13 @@ import { createServiceClient as createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { PrintButton, AutoPrint } from '@/components/dashboard/PrintButton'
 import type { Order, OrderItem, ShippingAddress } from '@/lib/database.types'
-import { WISE_LINK, WISE_BANK } from '@/lib/payment'
+import { WISE_LINK, WISE_BANK, PAYPAL_LINK } from '@/lib/payment'
 import { PaySection } from '@/components/dashboard/InvoicePayment'
 
 const PAYMENT = {
   wise:      { label: 'Wise (international)', lines: [], link: WISE_LINK },
   wise_bank: { label: WISE_BANK.label, lines: [] },
+  paypal:    { label: 'PayPal', lines: [], link: PAYPAL_LINK },
   korea:    { label: 'Bank Transfer — South Korea', lines: ['Shinhan Bank', 'LAU XIA JIUN', '110-437-478592', 'Swift: SHBKKRSE · TEL: 01029838831'] },
   malaysia: { label: 'Bank Transfer — Malaysia',     lines: ['Maybank', 'HO KE WEI', '1624 3302 2400'] },
   japan:    { label: 'Bank Transfer — Japan',         lines: ['Yuucho Bank (9900)', 'Branch: 038', 'HO KE WEI', 'Futsuu Savings · 8992079'] },

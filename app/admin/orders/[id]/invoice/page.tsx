@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import type { Order, OrderItem, ShippingAddress } from '@/lib/database.types'
 import { PrintButton, AutoPrint } from './PrintButton'
 import { GmailDraftButton } from '@/components/dashboard/GmailDraftButton'
-import { WISE_LINK, WISE_BANK } from '@/lib/payment'
+import { WISE_LINK, WISE_BANK, PAYPAL_LINK } from '@/lib/payment'
 import { PaySection } from '@/components/dashboard/InvoicePayment'
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 const PAYMENT = {
   wise:      { label: 'Wise (international)', lines: [], link: WISE_LINK },
   wise_bank: { label: WISE_BANK.label, lines: [] },
+  paypal:    { label: 'PayPal', lines: [], link: PAYPAL_LINK },
   korea:    { label: 'Bank Transfer — South Korea', lines: ['Shinhan Bank', 'LAU XIA JIUN', '110-437-478592', 'Swift: SHBKKRSE · TEL: 01029838831'] },
   malaysia: { label: 'Bank Transfer — Malaysia',     lines: ['Maybank', 'HO KE WEI', '1624 3302 2400'] },
   japan:    { label: 'Bank Transfer — Japan',         lines: ['Yuucho Bank (9900)', 'Branch: 038', 'ホカウェイ', '普通 Futsuu Savings · 8992079'] },
@@ -104,7 +105,7 @@ export default async function InvoicePage({
         <GmailDraftButton
           to={o.customer_email}
           subject={`Studio2J ${invoiceLabel} — ${o.order_number}`}
-          body={`Dear ${o.customer_name ?? addr?.name ?? 'there'},\n\nThank you so much for shopping with Studio2J! We have reviewed your order.\n\nPlease find your invoice attached. This covers item cost, service fee, and international shipping — all in one.\n\nOrder total: ${grandTotal.toLocaleString()} ${ccy}${totalPaid > 0 ? `\nAmount paid: ${totalPaid.toLocaleString()} ${ccy}\nBalance due: ${balanceDue.toLocaleString()} ${ccy}` : `\nAmount due: ${grandTotal.toLocaleString()} ${ccy}`}\n\nView your invoice:\nhttps://studio2j.pages.dev/invoice/${o.order_number}\n\n${balanceDue > 0 ? 'Next steps: Please reply to this email with a screenshot of your payment. We will purchase and ship your items once payment is received.' : 'Your payment has been received in full. We will proceed with your order shortly.'}\n\nYou can also track your order anytime:\nhttps://studio2j.pages.dev/order/${o.order_number}\n\nQuestions? DM us @studio2j25 on Instagram or reply to this email.`}
+          body={`Dear ${o.customer_name ?? addr?.name ?? 'there'},\n\nThank you so much for shopping with Studio2J! We have reviewed your order.\n\nPlease find your invoice attached. This covers item cost, service fee, and international shipping — all in one.\n\nOrder total: ${grandTotal.toLocaleString()} ${ccy}${totalPaid > 0 ? `\nAmount paid: ${totalPaid.toLocaleString()} ${ccy}\nBalance due: ${balanceDue.toLocaleString()} ${ccy}` : `\nAmount due: ${grandTotal.toLocaleString()} ${ccy}`}\n\nView your invoice:\nhttps://studio2j.pages.dev/invoice/${o.order_number}\n\n${payMethod === 'paypal' && balanceDue > 0 ? `Pay with PayPal (reference ${o.order_number}):\n${PAYPAL_LINK}\n\n` : ''}${balanceDue > 0 ? 'Next steps: Please reply to this email with a screenshot of your payment. We will purchase and ship your items once payment is received.' : 'Your payment has been received in full. We will proceed with your order shortly.'}\n\nYou can also track your order anytime:\nhttps://studio2j.pages.dev/order/${o.order_number}\n\nQuestions? DM us @studio2j25 on Instagram or reply to this email.`}
           label="Email customer"
         />
         <PrintButton printUrl={`/api/invoice-print/${o.order_number}`} />

@@ -399,6 +399,7 @@ export function OrderForm({ fairs, orderId, initial, customers }: {
             {[
               { value: 'wise_bank', label: 'Wise – Hana Bank (KRW)' },
               { value: 'wise',     label: 'Wise – pay link' },
+              { value: 'paypal',   label: 'PayPal' },
               { value: 'korea',    label: 'Korea – Shinhan Bank' },
               { value: 'malaysia', label: 'Malaysia – Maybank' },
               { value: 'japan',    label: 'Japan – Yuucho Bank' },
